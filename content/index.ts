@@ -7,6 +7,7 @@ import { ekler } from "./ekler";
 import type { Blok } from "./tipler";
 import h01 from "./dersler/00a-algoritma";
 import h02 from "./dersler/00b-akis-semasi";
+import h03 from "./dersler/00c-veri-ve-turleri";
 import d01 from "./dersler/01-yazilim-program-kod";
 import d02 from "./dersler/02-operatorler";
 import d03 from "./dersler/03-degiskenler";
@@ -20,7 +21,7 @@ import d10 from "./dersler/10-while-dongusu";
 import d11 from "./dersler/11-dongu-ve-karar";
 import d12 from "./dersler/12-unite-degerlendirme";
 
-const SIRA: Ders[] = [h01, h02, d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12];
+const SIRA: Ders[] = [h01, h02, h03, d01, d02, d03, d04, d05, d06, d07, d08, d09, d10, d11, d12];
 
 export const dersler: Ders[] = SIRA.map((d, i) => ({ ...d, sira: i + 1, bloklar: ekleriYerlestir(d.bloklar, ekler[d.slug]) }));
 
