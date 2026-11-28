@@ -1,5 +1,6 @@
 "use client";
 import CodeMirror from "@uiw/react-codemirror";
+import { useTema } from "@/lib/tema";
 import { python } from "@codemirror/lang-python";
 import { EditorView, keymap } from "@codemirror/view";
 import { Prec } from "@codemirror/state";
@@ -14,6 +15,7 @@ type Props = {
 };
 
 export default function KodEditoru({ deger, degisince, calistir, enAz = 3 }: Props) {
+  const tema = useTema();
   const eklentiler = useMemo(
     () => [
       python(),
@@ -65,6 +67,7 @@ export default function KodEditoru({ deger, degisince, calistir, enAz = 3 }: Pro
         )}
       </button>
       <CodeMirror
+        theme={tema === "koyu" ? "dark" : "light"}
         value={deger}
         onChange={degisince}
         extensions={eklentiler}

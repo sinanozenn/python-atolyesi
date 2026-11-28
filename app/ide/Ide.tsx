@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
+import { useTema } from "@/lib/tema";
 import { python } from "@codemirror/lang-python";
 import { EditorView, keymap } from "@codemirror/view";
 import { Prec } from "@codemirror/state";
@@ -33,6 +34,7 @@ const durumYazisi: Record<MotorDurumu, string> = {
 };
 
 export default function Ide() {
+  const tema = useTema();
   const [ide, setIde] = useState<IdeDurumu | null>(null);
   const [konsol, setKonsol] = useState<Parca[]>([]);
   const [durum, setDurum] = useState<MotorDurumu>("yukleniyor");
@@ -307,6 +309,7 @@ export default function Ide() {
       <div className="ide-govde">
         <div className="ide-editor">
           <CodeMirror
+            theme={tema === "koyu" ? "dark" : "light"}
             value={aktifDosya.kod}
             onChange={koduDegistir}
             extensions={eklentiler}

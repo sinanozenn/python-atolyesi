@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import UstMenu from "@/components/UstMenu";
+import { TEMA_BETIGI } from "@/lib/tema";
 
 export const metadata: Metadata = {
   title: { default: "Programlama Temelleri (Python)", template: "%s · Programlama Temelleri (Python)" },
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="tr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_BETIGI }} />
+      </head>
       <body>
         <UstMenu />
         <main>{children}</main>
