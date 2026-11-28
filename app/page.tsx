@@ -27,7 +27,7 @@ export default function AnaSayfa() {
             </div>
           </div>
           <div className="kahraman-kod">
-            <KodCalistirici kod={`ad = input("Adın ne? ")\nfor i in range(3):\n    print("Merhaba", ad, "🎉")`} girdiler={["Deniz"]} baslik="Hemen dene!" />
+            <KodCalistirici kod={`ad = input("Adın ne? ")\nfor i in range(3):\n    print("Merhaba", ad, "🎉")`} girdiler={["Deniz"]} baslik="Hemen dene!" izle={false} />
           </div>
         </div>
       </section>
