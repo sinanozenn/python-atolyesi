@@ -4,18 +4,14 @@ body:has(.ana) { margin: 0; background: #0c0c0c; }
   min-height: 100vh;
   background: #0c0c0c;
   color: #cccccc;
-  font-family: "Cascadia Mono", "Cascadia Code", Consolas, "Lucida Console", ui-monospace, Menlo, monospace;
+  font-family: "Cascadia Mono", Consolas, "Lucida Console", ui-monospace, Menlo, monospace;
   font-size: 18px;
   line-height: 1.6;
 }
 .ekran { max-width: 900px; padding: 2.5rem 1.5rem; }
-.satir { margin: 0; }
-.bosluk { margin-top: 1.4rem; }
-.istem { color: #cccccc; }
-.ana h1 { margin: 0.2rem 0 0; font-size: 1em; font-weight: 700; color: #ffffff; letter-spacing: 0.08em; }
-.liste { list-style: none; margin: 0.2rem 0 0; padding: 0; }
-.liste li { display: flex; gap: 2.5ch; }
-.tarih { color: #8a8a8a; }
+.ana h1 { margin: 0 0 1.2rem; font-size: 1em; font-weight: 700; color: #ffffff; letter-spacing: 0.08em; }
+.liste { list-style: none; margin: 0 0 1.2rem; padding: 0; }
+.liste li::before { content: "> "; color: #8a8a8a; }
 .liste a { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
 .liste a:hover, .liste a:focus-visible { background: #cccccc; color: #0c0c0c; outline: none; text-decoration: none; }
 .imlec { display: inline-block; width: 0.6em; height: 1.1em; background: #cccccc; vertical-align: text-bottom; animation: yanip-son 1.1s steps(1) infinite; }
