@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TEMA_BETIGI } from "@/lib/tema";
 
 export const metadata: Metadata = {
-  title: { default: "Kodlama Dersleri", template: "%s · Kodlama Dersleri" },
+  title: { default: "sinan.si", template: "%s · sinan.si" },
   description: "Bilgisayar ve Öğretim Teknolojileri dersleri: Python, Scratch, Arduino ve robotik kodlama.",
 };
 

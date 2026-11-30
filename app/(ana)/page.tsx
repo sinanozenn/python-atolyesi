@@ -2,7 +2,7 @@
 export default function AnaSayfa() {
   return (
     <main className="ekran">
-      <h1>KODLAMA DERSLERİ</h1>
+      <h1>sinan.si</h1>
       <ul className="liste">
         <li>
           <a href="/python">Programlama Temelleri (Python)</a>

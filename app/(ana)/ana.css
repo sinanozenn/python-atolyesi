@@ -9,7 +9,7 @@ body:has(.ana) { margin: 0; background: #0c0c0c; }
   line-height: 1.6;
 }
 .ekran { max-width: 900px; padding: 2.5rem 1.5rem; }
-.ana h1 { margin: 0 0 1.2rem; font-size: 1em; font-weight: 700; color: #ffffff; letter-spacing: 0.08em; }
+.ana h1 { margin: 0 0 1.2rem; font-size: 1em; font-weight: 700; color: #ffffff; }
 .liste { list-style: none; margin: 0 0 1.2rem; padding: 0; }
 .liste li::before { content: "> "; color: #8a8a8a; }
 .liste a { color: #ffffff; text-decoration: underline; text-underline-offset: 3px; }
