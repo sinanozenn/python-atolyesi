@@ -93,7 +93,7 @@ export default function KodCalistirici({ kod: ilkKod, girdiler: ilkGirdiler = []
           className="dugme dugme-sade"
           onClick={() => {
             ideyeGonder(baslik ? baslik.replace(/^🧪\s*Örnek:?\s*/, "").replace(/^Kitap \d+\. (Örnek|Uygulama):?\s*/, "") : "ornek", kod);
-            router.push("/ide");
+            router.push("/python/ide");
           }}
           title="Bu kodu IDE'de yeni bir dosya olarak aç"
         >

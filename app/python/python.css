@@ -56,6 +56,7 @@ h1, h2, h3 { line-height: 1.25; }
 .ust-menu nav a:first-child { margin-left: auto; }
 .ust-menu nav a { text-decoration: none; color: var(--soluk); padding: 0.4rem 0.75rem; border-radius: 8px; font-weight: 600; white-space: nowrap; font-size: 0.95rem; }
 .ust-menu nav a:hover { background: var(--zemin); color: var(--metin); }
+.ust-menu nav a.ana-site { color: var(--soluk); font-weight: 500; }
 .ust-menu nav a.aktif { background: var(--mavi-acik); color: var(--mavi-koyu); }
 @media (max-width: 720px) {
   .ust-menu-ic { gap: 0.6rem; }

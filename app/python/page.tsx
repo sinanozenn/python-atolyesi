@@ -18,10 +18,10 @@ export default function AnaSayfa() {
               tarayıcında çalışır.
             </p>
             <div className="dugmeler">
-              <Link href={`/dersler/${dersler[0].slug}`} className="dugme dugme-ana dugme-buyuk">
+              <Link href={`/python/dersler/${dersler[0].slug}`} className="dugme dugme-ana dugme-buyuk">
                 🚀 İlk derse başla
               </Link>
-              <Link href="/ide" className="dugme dugme-buyuk">
+              <Link href="/python/ide" className="dugme dugme-buyuk">
                 🧑‍💻 IDE&apos;yi aç
               </Link>
             </div>

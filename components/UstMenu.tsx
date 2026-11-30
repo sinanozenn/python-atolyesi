@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import { temaAyarla, useTema } from "@/lib/tema";
 
 const baglantilar = [
-  { href: "/dersler", ad: "Dersler" },
-  { href: "/akis", ad: "Akış Şeması Aracı" },
-  { href: "/ide", ad: "IDE" },
+  { href: "/python/dersler", ad: "Dersler" },
+  { href: "/python/akis", ad: "Akış Şeması Aracı" },
+  { href: "/python/ide", ad: "IDE" },
 ];
 
 export default function UstMenu() {
@@ -16,10 +16,11 @@ export default function UstMenu() {
   return (
     <header className="ust-menu">
       <div className="kap ust-menu-ic">
-        <Link href="/" className="logo">
+        <Link href="/python" className="logo">
           Programlama Temelleri <span className="logo-ek">(Python)</span>
         </Link>
         <nav>
+          <a href="/" className="ana-site">Ana sayfa</a>
           {baglantilar.map((b) => (
             <Link key={b.href} href={b.href} className={yol.startsWith(b.href) ? "aktif" : ""} aria-current={yol.startsWith(b.href) ? "page" : undefined}>
               {b.ad}

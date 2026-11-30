@@ -9,6 +9,16 @@ const nextConfig = {
   ...(statik
     ? { output: "export", trailingSlash: true }
     : {
+        // Python dersleri /python altına taşındı: eski bağlantılar yeni adreslere yönlenir
+        async redirects() {
+          return [
+            { source: "/dersler", destination: "/python/dersler", permanent: true },
+            { source: "/dersler/:slug*", destination: "/python/dersler/:slug*", permanent: true },
+            { source: "/ide", destination: "/python/ide", permanent: true },
+            { source: "/akis", destination: "/python/akis", permanent: true },
+            { source: "/oyun-alani", destination: "/python/ide", permanent: true },
+          ];
+        },
         async headers() {
           return [
             {

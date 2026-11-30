@@ -24,7 +24,7 @@ export default async function DersSayfasi({ params }: { params: Promise<{ slug: 
   return (
     <article className="kap ders">
       <div className="ders-ust">
-        <Link href="/dersler" className="geri">← Tüm dersler</Link>
+        <Link href="/python/dersler" className="geri">← Tüm dersler</Link>
         <MotorRozeti />
       </div>
       <div className="ders-baslik">
@@ -49,12 +49,12 @@ export default async function DersSayfasi({ params }: { params: Promise<{ slug: 
 
       <nav className="ders-gezinme">
         {onceki ? (
-          <Link href={`/dersler/${onceki.slug}`} className="dugme">← {onceki.baslik}</Link>
+          <Link href={`/python/dersler/${onceki.slug}`} className="dugme">← {onceki.baslik}</Link>
         ) : <span />}
         {sonraki ? (
-          <Link href={`/dersler/${sonraki.slug}`} className="dugme dugme-ana">{sonraki.baslik} →</Link>
+          <Link href={`/python/dersler/${sonraki.slug}`} className="dugme dugme-ana">{sonraki.baslik} →</Link>
         ) : (
-          <Link href="/ide" className="dugme dugme-ana">IDE&apos;de serbest çalış →</Link>
+          <Link href="/python/ide" className="dugme dugme-ana">IDE&apos;de serbest çalış →</Link>
         )}
       </nav>
     </article>

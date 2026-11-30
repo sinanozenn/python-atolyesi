@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import "./python.css";
+import UstMenu from "@/components/UstMenu";
+
+export const metadata: Metadata = {
+  title: { absolute: "Programlama Temelleri (Python)", template: "%s · Programlama Temelleri (Python)" },
+  description: "Algoritma, akış şeması ve Python: tarayıcıda çalışan, Türkçe, etkileşimli programlama dersleri.",
+};
+
+export default function PythonYerlesim({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <UstMenu />
+      <main>{children}</main>
+      <footer className="alt-bilgi">
+        <div className="kap">
+          🐍 Programlama Temelleri (Python) · Kodlar tamamen senin tarayıcında çalışır; hiçbir kişisel veri toplanmaz. ·{" "}
+          <a href="/">Ana sayfa</a>
+        </div>
+      </footer>
+    </>
+  );
+}

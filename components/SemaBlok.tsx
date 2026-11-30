@@ -23,7 +23,7 @@ export default function SemaBlok({ ornek, parcalar, baslik, altyazi }: { ornek?:
                 try {
                   localStorage.setItem(ACILACAK, o.id);
                 } catch {}
-                router.push("/akis");
+                router.push("/python/akis");
               }}
             >
               Akış şeması aracında aç ve çalıştır

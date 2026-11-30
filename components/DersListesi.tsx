@@ -14,7 +14,7 @@ export default function DersListesi() {
           <h3 className="grup-basligi">{g.ad}</h3>
           <div className="ders-izgarasi">
             {g.liste.map((d) => (
-              <Link key={d.slug} href={`/dersler/${d.slug}`} className="ders-karti">
+              <Link key={d.slug} href={`/python/dersler/${d.slug}`} className="ders-karti">
                 <DersEtiketi ders={d} />
                 <h3>{d.baslik}</h3>
                 <p>{d.ozet}</p>
