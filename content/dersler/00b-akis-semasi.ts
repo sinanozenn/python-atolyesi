@@ -50,39 +50,43 @@ Akış şemasının faydaları:
     {
       tur: "metin",
       icerik: `
-| Sembol | Adı | Ne zaman kullanılır? | Örnek |
+| Şekil | Anlamı | Ne zaman kullanılır? | Örnek |
 |---|---|---|---|
-| Yuvarlatılmış dikdörtgen (oval) | **Başla / Bitir** | Akışın başladığı ve bittiği yer | Başla, Bitir |
-| Paralelkenar | **Giriş** (girdi) | Kullanıcıdan veri alınırken | a, b sayılarını al |
+| Elips | **Başla / Bitir** | Akış diyagramının başlangıcı ve bitişi | Başla, Bitir |
+| Paralelkenar | **Veri girişi** | Kullanıcıdan bilgi alınırken | a, b sayılarını gir |
 | Dikdörtgen | **İşlem** | Hesaplama ve atama yapılırken | toplam = a + b |
-| Eşkenar dörtgen | **Karar** | Bir soru sorulurken; çıkışı **Evet** ve **Hayır** olur | a > b ? |
-| Paralelkenar | **Çıktı** | Ekrana sonuç yazılırken | Toplamı yaz |
-| Ok | **Akış yönü** | Bir adımdan sonrakine geçişi gösterir | → |
+| Alt kenarı dalgalı belge | **Yazdırma / Çıktı** | Ekranda bilgi gösterilirken | Toplamı ekrana yazdır |
+| Altıgen | **Döngü** | Tekrar eden adımlar; içine devam koşulu yazılır | i <= 10 |
+| Eşkenar dörtgen | **Karar / Karşılaştırma** | Bir koşul sınanırken; çıkışı **Evet** ve **Hayır** olur | puan < 70 |
+| İki yanı çizgili dikdörtgen | **Önceden tanımlı işlem** | Başka yerde tanımlanmış bir bloğun kullanıldığı yer | |
+| Çember | **Bağlantı** | Şema birden fazla alana yayıldığında | |
+| Ok | **İşlem akış yönü** | Bir adımdan sonrakine geçişi gösterir | → |
 
-> Bu sitede giriş kutuları **sarı**, çıktı kutuları **yeşil**, karar kutuları **turuncu** renktedir. Böylece şemaya bakınca hangi kutunun ne iş yaptığını hemen görebilirsin.
+> **Bilgi notu:** Bazı kaynaklarda ekrana yazdırma için dalgalı belge şekli yerine **paralelkenar** da kullanılır. Bu sitede ders kitabındaki gibi belge şekli kullanıyoruz. Şekillerin renkleri ise yalnızca ayırt etmeyi kolaylaştırmak içindir: giriş **sarı**, çıktı **yeşil**, karar **turuncu**, döngü **mor**.
 
 ### Akış şeması çizme kuralları
 
 1. Her şemada **bir Başla** ve **en az bir Bitir** bulunur.
 2. Akış genellikle **yukarıdan aşağıya** doğru ilerler.
 3. Her ok **tek bir yönü** gösterir; oklar birbirini kesmemelidir.
-4. Karar kutusundan **iki ok** çıkar: biri **Evet**, biri **Hayır**.
-5. Bitir kutusundan ok çıkmaz.
+4. Karar kutusundan **iki ok** çıkar: **Evet** oku sağa, **Hayır** oku sola.
+5. Döngü kutusunda **Evet** oku aşağıya, tekrar edilecek adımlara; **Hayır** oku sağa, döngüden sonraki adıma gider.
+6. Bitir kutusundan ok çıkmaz.
 `,
     },
     {
       tur: "soru",
       soru: "Kullanıcıdan **yaşını almak** için hangi sembol kullanılır?",
-      secenekler: ["Dikdörtgen (işlem)", "Eşkenar dörtgen (karar)", "Paralelkenar (giriş)", "Oval (başla/bitir)"],
+      secenekler: ["Dikdörtgen (işlem)", "Eşkenar dörtgen (karar)", "Paralelkenar (veri girişi)", "Elips (başla/bitir)"],
       dogru: 2,
-      aciklama: "Kullanıcıdan veri almak bir **giriş** işlemidir ve **paralelkenar** ile gösterilir. Aynı şekil, ekrana sonuç yazdırırken (çıktı) de kullanılır.",
+      aciklama: "Kullanıcıdan veri almak bir **giriş** işlemidir ve **paralelkenar** ile gösterilir. Ekrana sonuç yazdırırken ise alt kenarı dalgalı **belge** şekli kullanılır (bazı kaynaklarda paralelkenar da kullanılır).",
     },
     {
       tur: "soru",
       soru: "Hangi sembolden **iki ok** çıkar?",
       secenekler: ["İşlem", "Karar", "Giriş", "Başla"],
       dogru: 1,
-      aciklama: "Karar kutusu bir soru sorar. Cevap **Evet** ise bir yoldan, **Hayır** ise diğer yoldan devam edilir. Bu yüzden karar kutusundan iki ok çıkar.",
+      aciklama: "Karar kutusu bir soru sorar. Cevap **Evet** ise bir yoldan, **Hayır** ise diğer yoldan devam edilir. Bu yüzden karar kutusundan iki ok çıkar. Döngü (altıgen) kutusundan da Evet ve Hayır olmak üzere iki ok çıkar.",
     },
     {
       tur: "metin",
@@ -140,7 +144,7 @@ Bilgisayarda çalışan bir algoritmada genellikle **giriş → işlem → çık
       icerik: `
 ## 2. Karar içeren akış şemaları
 
-Karar kutusu bir **soru** sorar. Cevaba göre akış iki yoldan birine ayrılır; bu şemalarda **Evet** yolu solda, **Hayır** yolu sağdadır. İki yol daha sonra yeniden birleşir ve akış devam eder.
+Karar kutusu bir **soru** sorar. Cevaba göre akış iki yoldan birine ayrılır; ders kitabındaki gibi **Evet** yolu sağda, **Hayır** yolu soldadır. İki yol daha sonra yeniden birleşir ve akış devam eder.
 `,
     },
     { tur: "sema", ornek: "tek-cift", baslik: "Örnek 4: Tek mi, çift mi?" },
@@ -162,7 +166,7 @@ Karar kutusu bir **soru** sorar. Cevaba göre akış iki yoldan birine ayrılır
       soru: "Örnek 5'teki şemaya **a = 9, b = 9** girilirse ne olur?",
       secenekler: ["“Büyük olan: 9” yazılır (Evet yolundan)", "“Büyük olan: 9” yazılır (Hayır yolundan)", "Hiçbir şey yazılmaz", "Şema hata verir"],
       dogru: 1,
-      aciklama: "9 > 9 sorusunun cevabı **Hayır**'dır (9, 9'dan büyük değildir). Akış sağdaki yoldan gider ve b'yi yani 9'u yazar. Sayılar eşitse ayrıca “Eşit” yazdırmak istersek **ikinci bir karar kutusu** eklememiz gerekir.",
+      aciklama: "9 > 9 sorusunun cevabı **Hayır**'dır (9, 9'dan büyük değildir). Akış soldaki (Hayır) yoldan gider ve b'yi yani 9'u yazar. Sayılar eşitse ayrıca “Eşit” yazdırmak istersek **ikinci bir karar kutusu** eklememiz gerekir.",
     },
     { tur: "sema", ornek: "ortalama", baslik: "Örnek 6: Not ortalaması, geçti mi?" },
     {
@@ -188,7 +192,10 @@ else:
       icerik: `
 ## 3. Döngü içeren akış şemaları
 
-Bir grup adımın **tekrar tekrar** yapılması gerekiyorsa, akış bir karar kutusuna **geri döner**. Karar kutusundaki soru “Evet” olduğu sürece tekrar devam eder; “Hayır” olunca döngüden çıkılır. Bu şemalarda döngüye geri dönen ok **solda** çizilir.
+Bir grup adımın **tekrar tekrar** yapılması gerekiyorsa **döngü** kullanılır. Döngü, akış şemasında **altıgen** ile gösterilir ve içine **hangi koşul sağlandığı sürece** tekrar edileceği yazılır.
+
+- Koşul sağlandığı sürece (**Evet**) akış aşağıdaki adımlara gider; bu adımlar bitince ok **geri döner** ve koşul yeniden sınanır. Geri dönen ok **solda** çizilir.
+- Koşul sağlanmayınca (**Hayır**) akış sağdan döngünün dışına çıkar ve sonraki adımla devam eder.
 
 Tekrar sayısını tutan değişkene **sayaç** denir. Sayaç her turda değişmezse soru hiç “Hayır” olmaz ve döngü hiç bitmez. Buna **sonsuz döngü** denir.
 `,
@@ -214,7 +221,7 @@ Tekrar sayısını tutan değişkene **sayaç** denir. Sayaç her turda değişm
       soru: "Örnek 7'deki şemada **“i = i + 1”** kutusunu silersek ne olur?",
       secenekler: ["1'den 5'e kadar yazılır", "Sadece 1 yazılır ve şema biter", "Ekrana durmadan 1 yazılır, şema hiç bitmez", "Hiçbir şey yazılmaz"],
       dogru: 2,
-      aciklama: "i hep 1 kalır, “i <= 5 ?” sorusu hep **Evet** olur ve akış karar kutusuyla çıktı kutusu arasında sonsuza kadar döner. Bu bir **sonsuz döngüdür**. Akış Şeması Aracı'nda deneyebilirsin; araç 5000 adımdan sonra akışı durdurur.",
+      aciklama: "i hep 1 kalır, “i <= 5 ?” sorusu hep **Evet** olur ve akış döngü kutusuyla çıktı kutusu arasında sonsuza kadar döner. Bu bir **sonsuz döngüdür**. Akış Şeması Aracı'nda deneyebilirsin; araç 5000 adımdan sonra akışı durdurur.",
     },
     { tur: "sema", ornek: "toplam-n", baslik: "Örnek 8: 1'den n'ye kadar toplam" },
     {
@@ -262,9 +269,9 @@ Menüdeki **Akış Şeması Aracı** ile kendi şemalarını çizebilir ve çal�
       renk: "basari",
       baslik: "Kontrol noktası",
       icerik: `- **Akış şeması**, algoritmanın şekillerle gösterimidir.
-- Oval: Başla/Bitir. Paralelkenar: giriş ve çıktı. Dikdörtgen: işlem. Eşkenar dörtgen: karar. Oklar akışın yönünü gösterir.
-- Karar kutusundan **Evet** ve **Hayır** olmak üzere iki ok çıkar.
-- Döngüde akış karar kutusuna geri döner; sayaç değişmezse **sonsuz döngü** oluşur.
+- Elips: Başla/Bitir. Paralelkenar: veri girişi. Dikdörtgen: işlem. Dalgalı belge: yazdırma/çıktı. Eşkenar dörtgen: karar. Altıgen: döngü. Oklar akışın yönünü gösterir.
+- Karar kutusundan **Evet** (sağ) ve **Hayır** (sol) olmak üzere iki ok çıkar.
+- Döngüde koşul sağlandıkça akış altıgene geri döner; sayaç değişmezse **sonsuz döngü** oluşur.
 - Bir şemayı anlamanın en iyi yolu **iz sürmek**: değişkenlerin her adımdaki değerini tabloya yazmaktır.`,
     },
   ],

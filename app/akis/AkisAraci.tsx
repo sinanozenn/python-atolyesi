@@ -2,7 +2,7 @@
 // Akış Şeması Aracı: sembolleri ekle, sürükle, bağla; şemayı çalıştır ve adım adım izle.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { STIL, semaGraf, type GBag, type GDugum, type Graf } from "@/content/sema";
+import { STIL, semaGraf, sekilSvg, type GBag, type GDugum, type Graf } from "@/content/sema";
 import { akisOrnekleri, akisOrnegi } from "@/content/akis-ornekleri";
 import { semayiDenetle, semayiDerle, iziAyir, etiketi, type Iz, type SemaHatasi } from "@/lib/akis-derleyici";
 import { EtkilesimliMotor, etkilesimliDestekleniyor, type MotorDurumu } from "@/lib/etkilesimli";
@@ -23,7 +23,8 @@ const TURLER: { t: Tur; ad: string; varsayilan: string; ipucu: string }[] = [
   { t: "bas", ad: "Başla", varsayilan: "", ipucu: "Her şemada bir tane olur; akış buradan başlar." },
   { t: "giris", ad: "Giriş", varsayilan: "sayi", ipucu: "Kullanıcıdan alınacak **değişkenlerin adlarını** yaz, virgülle ayır: `a, b`. Sayılar otomatik olarak sayıya çevrilir." },
   { t: "islem", ad: "İşlem", varsayilan: "x = 0", ipucu: "Hesaplama ya da atama yaz: `toplam = a + b`. Birden fazla satır yazabilirsin." },
-  { t: "karar", ad: "Karar", varsayilan: "x > 0", ipucu: "Bir koşul yaz: `sayi % 2 == 0`. Bu kutudan bir **Evet** (sol) ve bir **Hayır** (sağ) oku çıkmalı." },
+  { t: "karar", ad: "Karar", varsayilan: "x > 0", ipucu: "Bir koşul yaz: `sayi % 2 == 0`. Bu kutudan bir **Evet** (sağ) ve bir **Hayır** (sol) oku çıkmalı." },
+  { t: "dongu", ad: "Döngü", varsayilan: "i <= 10", ipucu: "Döngünün **devam koşulunu** yaz: `i <= 10`. **Evet** oku (alt) tekrar edilecek adımlara, **Hayır** oku (sağ) döngüden sonraki adıma gider. Tekrarlanan son adımdan döngü kutusuna geri ok çiz." },
   { t: "cikis", ad: "Çıktı", varsayilan: '"Sonuç:", x', ipucu: "Ekrana yazılacakları `print()` içine yazar gibi yaz: `\"Toplam:\", toplam`. Metinleri tırnak içine al." },
   { t: "bit", ad: "Bitir", varsayilan: "", ipucu: "Akışın bittiği yer. Bundan ok çıkmaz." },
 ];
@@ -41,49 +42,60 @@ const bos = (): Graf => ({
 function satirlar(d: GDugum): string[] {
   if (d.t === "bas") return ["Başla"];
   if (d.t === "bit") return ["Bitir"];
-  const s = (d.t === "karar" ? d.m.replace(/\s*\?*\s*$/, "") + " ?" : d.m).split("\n");
+  const s = (d.t === "karar" || d.t === "dongu" ? d.m.replace(/\s*\?*\s*$/, "") + " ?" : d.m).split("\n");
   return s.length ? s : [""];
 }
 function boyut(d: GDugum): { w: number; h: number } {
   const ss = satirlar(d);
   const enUzun = Math.max(...ss.map((s) => s.length));
-  if (d.t === "bas" || d.t === "bit") return { w: 116, h: 46 };
+  if (d.t === "bas" || d.t === "bit") return { w: 124, h: 48 };
   if (d.t === "karar") return { w: Math.max(170, Math.round(enUzun * 8.8 + 72)), h: 84 };
+  if (d.t === "dongu") return { w: Math.max(150, Math.round(enUzun * 8.6 + 64)), h: 58 };
   const w = Math.max(130, Math.round(enUzun * 8.3 + 44)) + (d.t === "giris" || d.t === "cikis" ? 10 : 0);
   return { w, h: 46 + (ss.length - 1) * 20 };
 }
 function cikisNoktasi(d: GDugum, etiket?: string): { x: number; y: number; yon: "alt" | "sol" | "sag" } {
   const { w, h } = boyut(d);
-  if (d.t === "karar") return etiket === "Hayır" ? { x: d.x + w / 2, y: d.y, yon: "sag" } : { x: d.x - w / 2, y: d.y, yon: "sol" };
+  // Kitaptaki gibi: kararda Evet sağ, Hayır sol; döngüde Evet alt (gövde), Hayır sağ (çıkış)
+  if (d.t === "karar") return etiket === "Hayır" ? { x: d.x - w / 2, y: d.y, yon: "sol" } : { x: d.x + w / 2, y: d.y, yon: "sag" };
+  if (d.t === "dongu") return etiket === "Hayır" ? { x: d.x + w / 2, y: d.y, yon: "sag" } : { x: d.x, y: d.y + h / 2, yon: "alt" };
   return { x: d.x, y: d.y + h / 2, yon: "alt" };
 }
 function girisNoktasi(d: GDugum) {
   return { x: d.x, y: d.y - boyut(d).h / 2 };
 }
-function bagYolu(a: { x: number; y: number; yon: string }, b: { x: number; y: number }): string {
-  const dy = b.y - a.y;
-  if (dy > 24) {
-    const k = Math.max(28, dy / 2);
-    const c1 = a.yon === "alt" ? `${a.x},${a.y + k}` : `${a.x + (a.yon === "sol" ? -60 : 60)},${a.y}`;
-    return `M${a.x},${a.y} C${c1} ${b.x},${b.y - k} ${b.x},${b.y}`;
+function bagYolu(a: { x: number; y: number; yon: string }, b: { x: number; y: number }, hedef?: GDugum): string {
+  // Sürüklerken (hedef yok) düz çizgi yeterli
+  if (!hedef) return `M${a.x},${a.y} L${b.x},${b.y}`;
+  const { w, h } = boyut(hedef);
+  const tx = hedef.x;
+  const ty = hedef.y - h / 2;
+  if (ty > a.y + 12) {
+    // Hedef aşağıda: kitaptaki gibi dik açılı çizgiler
+    if (a.yon === "alt") {
+      if (Math.abs(a.x - tx) < 3) return `M${a.x},${a.y} L${tx},${ty}`;
+      const ortaY = Math.round((a.y + ty) / 2);
+      return `M${a.x},${a.y} V${ortaY} H${tx} V${ty}`;
+    }
+    const yon = a.yon === "sol" ? -1 : 1;
+    if ((tx - a.x) * yon >= 0) return `M${a.x},${a.y} H${tx} V${ty}`;
+    const disari = a.x + yon * 30;
+    const ustY = ty - 22;
+    return `M${a.x},${a.y} H${disari} V${ustY} H${tx} V${ty}`;
   }
-  // Hedef yukarıda: yandan dolaşarak geri dön (döngü)
-  const yan = a.yon === "sag" ? 1 : -1;
-  const aci = Math.max(160, Math.abs(a.x - b.x) / 2 + 140);
-  return `M${a.x},${a.y} C${a.x + yan * (a.yon === "alt" ? 40 : 90)},${a.y + 90} ${b.x + yan * aci},${b.y - 110} ${b.x},${b.y}`;
+  // Hedef yukarıda (döngüye geri dönüş): soldan dolaşıp hedefin sol kenarına gir
+  const solKenar = tx - w / 2;
+  const disX = Math.min(solKenar, a.x) - 50;
+  if (a.yon === "alt") {
+    const altY = a.y + 22;
+    return `M${a.x},${a.y} V${altY} H${disX} V${hedef.y} H${solKenar}`;
+  }
+  const yanX = a.yon === "sol" ? Math.min(a.x - 30, disX) : a.x + 30;
+  return `M${a.x},${a.y} H${yanX} V${Math.max(a.y, hedef.y) + 40} H${disX} V${hedef.y} H${solKenar}`;
 }
 const sekilYolu = (d: GDugum) => {
   const { w, h } = boyut(d);
-  if (d.t === "bas" || d.t === "bit") return <rect className="s-bas" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} />;
-  if (d.t === "giris" || d.t === "cikis")
-    return (
-      <polygon
-        className={`s-${d.t}`}
-        points={`${-w / 2 + EGIM},${-h / 2} ${w / 2 + EGIM},${-h / 2} ${w / 2 - EGIM},${h / 2} ${-w / 2 - EGIM},${h / 2}`}
-      />
-    );
-  if (d.t === "karar") return <polygon className="s-karar" points={`0,${-h / 2} ${w / 2},0 0,${h / 2} ${-w / 2},0`} />;
-  return <rect className="s-islem" x={-w / 2} y={-h / 2} width={w} height={h} rx={3} />;
+  return <g dangerouslySetInnerHTML={{ __html: sekilSvg(d.t, w, h) }} />;
 };
 function sinirlar(g: Graf) {
   if (!g.dugumler.length) return { x: 0, y: 0, w: 600, h: 400 };
@@ -608,15 +620,11 @@ export default function AkisAraci() {
             <button key={t.t} className="akis-palet-dugme" onClick={() => ekle(t.t)} title={`${t.ad} ekle`}>
               <svg viewBox="-34 -16 68 32" width="56" height="28" aria-hidden="true">
                 <g dangerouslySetInnerHTML={stil} />
-                {t.t === "bas" || t.t === "bit" ? (
-                  <rect className="s-bas" x="-30" y="-12" width="60" height="24" rx="12" />
-                ) : t.t === "karar" ? (
-                  <polygon className="s-karar" points="0,-14 30,0 0,14 -30,0" />
-                ) : t.t === "islem" ? (
-                  <rect className="s-islem" x="-28" y="-12" width="56" height="24" rx="2" />
-                ) : (
-                  <polygon className={`s-${t.t}`} points="-22,-12 32,-12 22,12 -32,12" />
-                )}
+                <g
+                  dangerouslySetInnerHTML={{
+                    __html: sekilSvg(t.t, t.t === "karar" ? 60 : t.t === "giris" ? 48 : 58, t.t === "karar" ? 28 : t.t === "bas" || t.t === "bit" ? 24 : 24),
+                  }}
+                />
               </svg>
               <span>{t.ad}</span>
             </button>
@@ -645,7 +653,7 @@ export default function AkisAraci() {
               const h = dugumBul(b.hedef);
               if (!k || !h) return null;
               const a = cikisNoktasi(k, b.etiket);
-              const yolD = bagYolu(a, girisNoktasi(h));
+              const yolD = bagYolu(a, girisNoktasi(h), h);
               const sec = secim?.tur === "bag" && secim.id === b.id;
               return (
                 <g key={b.id} className={sec ? "akis-bag secili" : "akis-bag"}>
@@ -660,7 +668,7 @@ export default function AkisAraci() {
                   />
                   <path d={yolD} className="s-cizgi" />
                   {b.etiket && (
-                    <text className={b.etiket === "Evet" ? "s-e" : "s-h"} x={a.x + (a.yon === "sol" ? -24 : 24)} y={a.y - 9}>
+                    <text className={b.etiket === "Evet" ? "s-e" : "s-h"} x={a.x + (a.yon === "sol" ? -24 : a.yon === "sag" ? 24 : 24)} y={a.yon === "alt" ? a.y + 18 : a.y - 9}>
                       {b.etiket}
                     </text>
                   )}
@@ -676,21 +684,29 @@ export default function AkisAraci() {
                 <g key={d.id} data-dugum={d.id} className={sinif} transform={`translate(${d.x},${d.y})`} onPointerDown={(e) => dugumBas(e, d)}>
                   <rect className="akis-vurgu" data-arayuz="" x={-w / 2 - EGIM - 7} y={-h / 2 - 7} width={w + 2 * EGIM + 14} height={h + 14} rx="10" />
                   {sekilYolu(d)}
-                  <text className={`s-y${d.t === "islem" || d.t === "karar" || d.t === "giris" || d.t === "cikis" ? " s-kod" : ""}${d.t === "bas" || d.t === "bit" ? " s-bas-y" : ""}`} y={-(ss.length - 1) * 10}>
+                  <text className={`s-y${d.t === "islem" || d.t === "karar" || d.t === "dongu" || d.t === "giris" || d.t === "cikis" ? " s-kod" : ""}${d.t === "bas" || d.t === "bit" ? " s-bas-y" : ""}`} y={-(ss.length - 1) * 10}>
                     {ss.map((s, i) => (
                       <tspan key={i} x="0" dy={i === 0 ? 0 : 20}>
                         {s}
                       </tspan>
                     ))}
                   </text>
-                  {d.t === "karar" ? (
+                  {d.t === "karar" || d.t === "dongu" ? (
                     <>
-                      <circle className="akis-port evet" data-arayuz="" cx={-w / 2} cy="0" r="7" onPointerDown={(e) => portBas(e, d, "Evet")}>
-                        <title>Evet okunu çizmek için sürükle</title>
-                      </circle>
-                      <circle className="akis-port hayir" data-arayuz="" cx={w / 2} cy="0" r="7" onPointerDown={(e) => portBas(e, d, "Hayır")}>
-                        <title>Hayır okunu çizmek için sürükle</title>
-                      </circle>
+                      {(() => {
+                        const e = cikisNoktasi(d, "Evet");
+                        const hy = cikisNoktasi(d, "Hayır");
+                        return (
+                          <>
+                            <circle className="akis-port evet" data-arayuz="" cx={e.x - d.x} cy={e.y - d.y} r="7" onPointerDown={(ev) => portBas(ev, d, "Evet")}>
+                              <title>Evet okunu çizmek için sürükle</title>
+                            </circle>
+                            <circle className="akis-port hayir" data-arayuz="" cx={hy.x - d.x} cy={hy.y - d.y} r="7" onPointerDown={(ev) => portBas(ev, d, "Hayır")}>
+                              <title>Hayır okunu çizmek için sürükle</title>
+                            </circle>
+                          </>
+                        );
+                      })()}
                     </>
                   ) : d.t !== "bit" ? (
                     <circle className="akis-port" data-arayuz="" cx="0" cy={h / 2} r="7" onPointerDown={(e) => portBas(e, d)}>
@@ -750,7 +766,7 @@ export default function AkisAraci() {
                 <h2>Nasıl kullanılır?</h2>
                 <ol className="akis-yardim">
                   <li>Soldan bir sembol ekle; kutuya tıklayıp içeriğini burada yaz.</li>
-                  <li>Kutunun altındaki noktadan sürükleyip bir sonraki kutuya bırak. Karar kutusunda sol nokta <b>Evet</b>, sağ nokta <b>Hayır</b>.</li>
+                  <li>Kutunun altındaki noktadan sürükleyip bir sonraki kutuya bırak. Karar kutusunda sağ nokta <b>Evet</b>, sol nokta <b>Hayır</b>; döngü kutusunda alt nokta <b>Evet</b>, sağ nokta <b>Hayır</b>.</li>
                   <li><b>▶ Çalıştır</b> ile akışı çalıştır, sonra adım adım izle.</li>
                 </ol>
                 <p className="akis-soluk">Boş alanı sürükleyerek kaydır, tekerlekle yakınlaştır. Seçili kutuyu Delete ile sil.</p>

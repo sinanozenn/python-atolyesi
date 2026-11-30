@@ -46,8 +46,8 @@ export function semayiDenetle(g: Graf): SemaHatasi[] {
       if (c.length) hatalar.push({ mesaj: "**Bitir** kutusundan ok çıkmamalı.", dugum: d.id });
       continue;
     }
-    if (d.t === "karar") {
-      if (!kosul(d.m)) hatalar.push({ mesaj: "Bir **karar** kutusunun koşulu boş.", dugum: d.id });
+    if (d.t === "karar" || d.t === "dongu") {
+      if (!kosul(d.m)) hatalar.push({ mesaj: `Bir **${d.t === "dongu" ? "döngü" : "karar"}** kutusunun koşulu boş.`, dugum: d.id });
       const evet = c.filter((b) => b.etiket === "Evet");
       const hayir = c.filter((b) => b.etiket === "Hayır");
       if (evet.length !== 1 || hayir.length !== 1)
@@ -55,7 +55,7 @@ export function semayiDenetle(g: Graf): SemaHatasi[] {
       continue;
     }
     if (c.length === 0) hatalar.push({ mesaj: `**${etiketi(d)}** kutusundan çıkan bir ok yok. Bir sonraki adıma bağla.`, dugum: d.id });
-    if (c.length > 1) hatalar.push({ mesaj: `**${etiketi(d)}** kutusundan birden fazla ok çıkıyor. Karar kutusu dışındaki kutulardan yalnızca bir ok çıkar.`, dugum: d.id });
+    if (c.length > 1) hatalar.push({ mesaj: `**${etiketi(d)}** kutusundan birden fazla ok çıkıyor. Karar ve döngü kutuları dışındaki kutulardan yalnızca bir ok çıkar.`, dugum: d.id });
     if (d.t === "giris") {
       const adlar = girisDegiskenleri(d.m);
       if (adlar.length === 0) hatalar.push({ mesaj: "Bir **giriş** kutusu boş. Alınacak değişkenin adını yaz (ör. `sayi`).", dugum: d.id });
@@ -74,7 +74,7 @@ export function semayiDenetle(g: Graf): SemaHatasi[] {
 export function etiketi(d: GDugum): string {
   if (d.t === "bas") return "Başla";
   if (d.t === "bit") return "Bitir";
-  return d.m.split("\n")[0] || { giris: "Giriş", cikis: "Çıktı", islem: "İşlem", karar: "Karar" }[d.t];
+  return d.m.split("\n")[0] || { giris: "Giriş", cikis: "Çıktı", islem: "İşlem", karar: "Karar", dongu: "Döngü" }[d.t];
 }
 
 const pyMetin = (s: string) => JSON.stringify(s);
@@ -110,6 +110,7 @@ export function semayiDerle(g: Graf): string {
         govde = `_yaz(${d.m.trim()})\n_dugum = ${pyMetin(sonraki(d.id)!)}`;
         break;
       case "karar":
+      case "dongu":
         govde = `_dugum = ${pyMetin(sonraki(d.id, "Evet")!)} if (${kosul(d.m)}) else ${pyMetin(sonraki(d.id, "Hayır")!)}`;
         break;
     }

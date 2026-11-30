@@ -8,6 +8,10 @@
 //     { dongu: "i <= 5 ?", govde: [{ t: "cikis", m: "i" }, { t: "islem", m: "i = i + 1" }] },
 //     { t: "bit" },
 //   ])
+//
+// Şekiller MEB ders kitabındaki gibidir: Başla/Bitir elips, veri girişi paralelkenar, işlem dikdörtgen,
+// çıktı (yazdırma) alt kenarı dalgalı belge, karar eşkenar dörtgen (Evet sağda, Hayır solda),
+// döngü altıgen (Evet aşağı gövdeye, Hayır sağa çıkışa).
 
 export type Dugum = { t: "bas" | "bit" | "giris" | "cikis" | "islem"; m?: string };
 export type Karar = { karar: string; evet: Dugum[]; hayir: Dugum[] };
@@ -17,6 +21,36 @@ export type Parca = Dugum | Karar | Dongu;
 const H = 44; // düğüm yüksekliği
 const ARA = 34; // düğümler arası ok uzunluğu
 const EGIM = 13; // paralelkenar eğimi
+
+/** Şeklin SVG çizimi; (0, 0) şeklin merkezi. Ders şemaları ve Akış Şeması Aracı aynı şekilleri kullanır. */
+export function sekilSvg(t: string, w: number, h: number): string {
+  const x = w / 2;
+  const y = h / 2;
+  switch (t) {
+    case "bas":
+    case "bit":
+      return `<ellipse class="s-bas" cx="0" cy="0" rx="${x}" ry="${y}"/>`;
+    case "giris":
+      return `<polygon class="s-giris" points="${-x + EGIM},${-y} ${x + EGIM},${-y} ${x - EGIM},${y} ${-x - EGIM},${y}"/>`;
+    case "cikis": {
+      // Belge şekli: üstü düz, alt kenarı dalgalı
+      const a = y - 5;
+      return `<path class="s-cikis" d="M${-x},${-y} L${x},${-y} L${x},${a} C${x - w * 0.3},${a - 12} ${-x + w * 0.3},${a + 16} ${-x},${a} Z"/>`;
+    }
+    case "karar":
+      return `<polygon class="s-karar" points="0,${-y} ${x},0 0,${y} ${-x},0"/>`;
+    case "dongu": {
+      const k = Math.min(22, w / 6);
+      return `<polygon class="s-dongu" points="${-x},0 ${-x + k},${-y} ${x - k},${-y} ${x},0 ${x - k},${y} ${-x + k},${y}"/>`;
+    }
+    case "tanimli":
+      return `<rect class="s-islem" x="${-x}" y="${-y}" width="${w}" height="${h}"/><path class="s-yol" d="M${-x + 10},${-y} V${y} M${x - 10},${-y} V${y}"/>`;
+    case "baglanti":
+      return `<circle class="s-islem" cx="0" cy="0" r="${Math.min(x, y)}"/>`;
+    default:
+      return `<rect class="s-islem" x="${-x}" y="${-y}" width="${w}" height="${h}" rx="2"/>`;
+  }
+}
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const genislik = (m: string, en = 120) => Math.max(en, Math.round(m.length * 8.3 + 44));
@@ -34,6 +68,7 @@ export const STIL = `
   .s-cikis { fill:#e6f6ec; stroke:#1f9d55; stroke-width:1.75 }
   .s-islem { fill:#ffffff; stroke:#1f4f82; stroke-width:1.75 }
   .s-karar { fill:#fff3e0; stroke:#e07b00; stroke-width:1.75 }
+  .s-dongu { fill:#efe9fb; stroke:#7c5cc4; stroke-width:1.75 }
   .s-cizgi { stroke:#3f5653; stroke-width:1.6; fill:none; marker-end:url(#sema-ok) }
   .s-yol { stroke:#3f5653; stroke-width:1.6; fill:none }
   .s-nokta { fill:#3f5653 }
@@ -45,7 +80,7 @@ export const STIL = `
 </style>`;
 
 /** Araçta açılabilen şema biçimi: düğümlerin merkez koordinatları ve bağlantılar. */
-export type GDugum = { id: string; t: Dugum["t"] | "karar"; m: string; x: number; y: number };
+export type GDugum = { id: string; t: Dugum["t"] | "karar" | "dongu"; m: string; x: number; y: number };
 export type GBag = { id: string; kaynak: string; hedef: string; etiket?: "Evet" | "Hayır" };
 export type Graf = { dugumler: GDugum[]; baglar: GBag[] };
 
@@ -74,44 +109,33 @@ function dugum(c: Cizim, d: Dugum, x: number, y: number): number {
   const m = d.m ?? (d.t === "bas" ? "Başla" : d.t === "bit" ? "Bitir" : "");
   const cy = y + H / 2;
   kaydet(c, d.t, d.m ?? "", x, cy);
-  const yazi = (sinif = "") => `<text class="s-y${kod ? " s-kod" : ""}${sinif}" x="${x}" y="${cy}">${esc(m)}</text>`;
-  if (d.t === "bas" || d.t === "bit") {
-    const w = Math.max(110, genislik(m, 110));
-    c.parcalar.push(`<rect class="s-bas" x="${x - w / 2}" y="${y}" width="${w}" height="${H}" rx="${H / 2}"/>${yazi(" s-bas-y")}`);
-    sinir(c, x - w / 2, x + w / 2);
-  } else if (d.t === "giris" || d.t === "cikis") {
-    const w = genislik(m) + 10;
-    const s = EGIM;
-    c.parcalar.push(
-      `<polygon class="s-${d.t}" points="${x - w / 2 + s},${y} ${x + w / 2 + s},${y} ${x + w / 2 - s},${y + H} ${x - w / 2 - s},${y + H}"/>${yazi()}`
-    );
-    sinir(c, x - w / 2 - s, x + w / 2 + s);
-  } else {
-    const w = genislik(m);
-    c.parcalar.push(`<rect class="s-islem" x="${x - w / 2}" y="${y}" width="${w}" height="${H}" rx="3"/>${yazi()}`);
-    sinir(c, x - w / 2, x + w / 2);
-  }
+  const yazi = (sinif = "", dy = 0) => `<text class="s-y${kod ? " s-kod" : ""}${sinif}" x="${x}" y="${cy + dy}">${esc(m)}</text>`;
+  const w = dugumGenisligi(d);
+  const ic = d.t === "giris" ? w - 2 * EGIM : w;
+  c.parcalar.push(`<g transform="translate(${x},${cy})">${sekilSvg(d.t, ic, H)}</g>`);
+  c.parcalar.push(d.t === "bas" || d.t === "bit" ? yazi(" s-bas-y") : d.t === "cikis" ? yazi("", -3) : yazi());
+  sinir(c, x - w / 2, x + w / 2);
   return y + H;
 }
 
 function dugumGenisligi(d: Dugum): number {
   const m = d.m ?? (d.t === "bas" ? "Başla" : d.t === "bit" ? "Bitir" : "");
-  if (d.t === "bas" || d.t === "bit") return Math.max(110, genislik(m, 110));
-  if (d.t === "giris" || d.t === "cikis") return genislik(m) + 10 + 2 * EGIM;
+  if (d.t === "bas" || d.t === "bit") return Math.max(120, genislik(m, 120));
+  if (d.t === "giris") return genislik(m) + 10 + 2 * EGIM;
+  if (d.t === "cikis") return genislik(m) + 16;
   return genislik(m);
 }
 
 const ok = (c: Cizim, d: string) => c.parcalar.push(`<path class="s-cizgi" d="${d}"/>`);
 const yol = (c: Cizim, d: string) => c.parcalar.push(`<path class="s-yol" d="${d}"/>`);
 
-/** Elmas çizer; (x, y) üst ucu. */
-function elmas(c: Cizim, metin: string, x: number, y: number): { w: number; h: number } {
-  const w = Math.max(170, Math.round(metin.length * 8.8 + 70));
-  const h = 74;
-  kaydet(c, "karar", metin.replace(/\s*\?$/, ""), x, y + h / 2);
+/** Karar (eşkenar dörtgen) ya da döngü (altıgen) çizer; (x, y) üst ucu. */
+function elmas(c: Cizim, metin: string, x: number, y: number, tur: "karar" | "dongu" = "karar"): { w: number; h: number } {
+  const w = tur === "dongu" ? Math.max(150, Math.round(metin.length * 8.6 + 64)) : Math.max(170, Math.round(metin.length * 8.8 + 70));
+  const h = tur === "dongu" ? 56 : 74;
+  kaydet(c, tur, metin.replace(/\s*\?$/, ""), x, y + h / 2);
   c.parcalar.push(
-    `<polygon class="s-karar" points="${x},${y} ${x + w / 2},${y + h / 2} ${x},${y + h} ${x - w / 2},${y + h / 2}"/>` +
-      `<text class="s-y s-kod" x="${x}" y="${y + h / 2}">${esc(metin)}</text>`
+    `<g transform="translate(${x},${y + h / 2})">${sekilSvg(tur, w, h)}</g>` + `<text class="s-y s-kod" x="${x}" y="${y + h / 2}">${esc(metin)}</text>`
   );
   sinir(c, x - w / 2, x + w / 2);
   return { w, h };
@@ -159,32 +183,31 @@ function ciz(parcalar: Parca[]): { c: Cizim; yukseklik: number } {
       const D = Math.max(w / 2 + 34, dalGenisligi / 2 + 18);
       const orta = y + h / 2;
       const ust = y + h + 26;
-      // Evet: sol dal
-      let solAlt: number;
-      if (p.evet.length) {
-        ok(c, `M${-w / 2},${orta} L${-D},${orta} L${-D},${ust}`);
-        const r = dizi(c, p.evet, -D, ust, [{ id: kararId, etiket: "Evet" }]);
-        solAlt = r.alt;
-        bekleyen.push({ id: r.son });
-      } else {
-        yol(c, `M${-w / 2},${orta} L${-D},${orta} L${-D},${ust}`);
-        solAlt = ust;
-        bekleyen.push({ id: kararId, etiket: "Evet" });
-      }
-      c.parcalar.push(`<text class="s-e" x="${-w / 2 - 22}" y="${orta - 8}">Evet</text>`);
-      // Hayır: sağ dal
+      // Kitaptaki gibi: Evet sağ dal, Hayır sol dal
       let sagAlt: number;
-      if (p.hayir.length) {
+      if (p.evet.length) {
         ok(c, `M${w / 2},${orta} L${D},${orta} L${D},${ust}`);
-        const r = dizi(c, p.hayir, D, ust, [{ id: kararId, etiket: "Hayır" }]);
+        const r = dizi(c, p.evet, D, ust, [{ id: kararId, etiket: "Evet" }]);
         sagAlt = r.alt;
         bekleyen.push({ id: r.son });
       } else {
         yol(c, `M${w / 2},${orta} L${D},${orta} L${D},${ust}`);
         sagAlt = ust;
+        bekleyen.push({ id: kararId, etiket: "Evet" });
+      }
+      c.parcalar.push(`<text class="s-e" x="${w / 2 + 22}" y="${orta - 8}">Evet</text>`);
+      let solAlt: number;
+      if (p.hayir.length) {
+        ok(c, `M${-w / 2},${orta} L${-D},${orta} L${-D},${ust}`);
+        const r = dizi(c, p.hayir, -D, ust, [{ id: kararId, etiket: "Hayır" }]);
+        solAlt = r.alt;
+        bekleyen.push({ id: r.son });
+      } else {
+        yol(c, `M${-w / 2},${orta} L${-D},${orta} L${-D},${ust}`);
+        solAlt = ust;
         bekleyen.push({ id: kararId, etiket: "Hayır" });
       }
-      c.parcalar.push(`<text class="s-h" x="${w / 2 + 24}" y="${orta - 8}">Hayır</text>`);
+      c.parcalar.push(`<text class="s-h" x="${-w / 2 - 24}" y="${orta - 8}">Hayır</text>`);
       const birles = Math.max(solAlt, sagAlt) + 26;
       ok(c, `M${-D},${solAlt} L${-D},${birles} L-7,${birles}`);
       ok(c, `M${D},${sagAlt} L${D},${birles} L7,${birles}`);
@@ -192,7 +215,7 @@ function ciz(parcalar: Parca[]): { c: Cizim; yukseklik: number } {
       sinir(c, -D - dalGenisligi / 2, D + dalGenisligi / 2);
       y = birles;
     } else {
-      const { w, h } = elmas(c, p.dongu, 0, y);
+      const { w, h } = elmas(c, p.dongu, 0, y, "dongu");
       const donguId = sonId;
       bagla(c, bekleyen, donguId);
       const orta = y + h / 2;
@@ -244,30 +267,31 @@ export function sema(baslik: string, parcalar: Parca[]): string {
   );
 }
 
-/** Akış şeması sembolleri tablosu. */
+/** Akış şeması sembolleri tablosu (ders kitabındaki Tablo 2.3 ile aynı semboller). */
 export function semboller(): string {
   const satirlar: [string, string, string][] = [
-    ["bas", "Başla / Bitir", "Algoritmanın başladığı ve bittiği yer. Her şemada bir tane Başla, bir tane Bitir olur."],
-    ["giris", "Veri girişi", "Kullanıcıdan (klavyeden) bilgi alınır: “Sayıyı al”, “Adını oku”."],
-    ["islem", "İşlem", "Hesaplama ya da değer atama yapılır: toplam = a + b"],
-    ["karar", "Karar (koşul)", "Bir soru sorulur. Cevaba göre Evet ya da Hayır yolundan gidilir."],
-    ["cikis", "Çıktı (ekrana yaz)", "Sonuç ekrana yazdırılır: “toplamı yaz”."],
-    ["ok", "Akış yönü", "Adımların hangi sırayla yapılacağını gösterir."],
+    ["bas", "Başla / Bitir", "Akış diyagramının başlangıcını ve bitişini gösterir."],
+    ["giris", "Veri girişi / Veri çıkışı", "Kullanıcıdan bilgi alınan adımlar: “Sayıyı gir”, “Adını gir”."],
+    ["islem", "İşlem", "Hesaplama ve atama yapılan adımlar: toplam = a + b"],
+    ["cikis", "Yazdırma / Çıktı", "Ekranda bilgi gösterilen adımlar: “Toplamı ekrana yazdır”."],
+    ["dongu", "Döngü", "Tekrar eden adımlar. İçine döngünün devam koşulu yazılır."],
+    ["karar", "Karar / Karşılaştırma", "Bir koşul sınanır; cevaba göre Evet ya da Hayır yolundan gidilir."],
+    ["tanimli", "Önceden tanımlı işlem", "Başka bir yerde tanımlanmış bir bloğun kullanıldığı yer."],
+    ["baglanti", "Bağlantı", "Şema birden fazla alana yayıldığında bağlantı noktasını gösterir."],
+    ["ok", "İşlem akış yönü", "Adımların hangi sırayla yapılacağını gösterir."],
   ];
-  const satirH = 84;
-  const w = 700;
+  const satirH = 74;
+  const w = 720;
+  const boyutlar: Record<string, [number, number]> = { bas: [120, 44], giris: [112, 40], islem: [124, 40], cikis: [124, 46], dongu: [130, 44], karar: [120, 56], tanimli: [124, 40], baglanti: [40, 40] };
   const icerik = satirlar
     .map(([t, ad, ac], i) => {
-      const y = i * satirH + 14;
+      const cy = i * satirH + 42;
       const cx = 90;
-      const cy = y + 28;
-      let sekil = "";
-      if (t === "bas") sekil = `<rect class="s-bas" x="${cx - 60}" y="${cy - 20}" width="120" height="40" rx="20"/>`;
-      if (t === "giris") sekil = `<polygon class="s-giris" points="${cx - 58},${cy - 20} ${cx + 68},${cy - 20} ${cx + 58},${cy + 20} ${cx - 68},${cy + 20}"/>`;
-      if (t === "cikis") sekil = `<polygon class="s-cikis" points="${cx - 58},${cy - 20} ${cx + 68},${cy - 20} ${cx + 58},${cy + 20} ${cx - 68},${cy + 20}"/>`;
-      if (t === "islem") sekil = `<rect class="s-islem" x="${cx - 62}" y="${cy - 20}" width="124" height="40" rx="3"/>`;
-      if (t === "karar") sekil = `<polygon class="s-karar" points="${cx},${cy - 28} ${cx + 66},${cy} ${cx},${cy + 28} ${cx - 66},${cy}"/>`;
-      if (t === "ok") sekil = `<path class="s-cizgi" d="M${cx - 50},${cy} L${cx + 50},${cy}"/>`;
+      const [sw, sh] = boyutlar[t] ?? [0, 0];
+      const sekil =
+        t === "ok"
+          ? `<path class="s-cizgi" d="M${cx - 50},${cy} L${cx + 50},${cy}"/>`
+          : `<g transform="translate(${cx},${cy})">${sekilSvg(t, sw, sh)}</g>`;
       return (
         sekil +
         `<text class="s-y" x="190" y="${cy - 11}" style="text-anchor:start;font-weight:600">${esc(ad)}</text>` +
@@ -275,5 +299,5 @@ export function semboller(): string {
       );
     })
     .join("");
-  return `<svg viewBox="0 0 ${w} ${satirlar.length * satirH + 10}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Akış şeması sembolleri">${STIL}${icerik}</svg>`;
+  return `<svg viewBox="0 0 ${w} ${satirlar.length * satirH + 14}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Akış şeması sembolleri">${STIL}${icerik}</svg>`;
 }
